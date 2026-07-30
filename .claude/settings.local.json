@@ -18,7 +18,27 @@
       "Bash(npm run *)",
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
-      "Bash(git check-ignore *)"
+      "Bash(git check-ignore *)",
+      "mcp__4d18c097-a755-4b69-9422-e94894cdc1e4__netlify-user-services-reader",
+      "mcp__4d18c097-a755-4b69-9422-e94894cdc1e4__netlify-team-services-reader",
+      "mcp__4d18c097-a755-4b69-9422-e94894cdc1e4__netlify-project-services-updater",
+      "mcp__4d18c097-a755-4b69-9422-e94894cdc1e4__netlify-deploy-services-updater",
+      "Bash(npx -y @netlify/mcp@latest --site-id 6775d257-cfc1-431f-b5e6-d7fe03c3daf9 --proxy-path \"https://netlify-mcp.netlify.app/proxy/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..XwpO1b_DjqkI99Xz.9fbYyAJIqA6l0b1XDVSqZgbO6uzDRCWvMNzvljY6ymvtz_J-HTQHfNOojMlFsXNWFv9ecyGa_5f8P86YKbINcwtWWUFl4Ga7IyMy8KrIbyBuq3ahQR6GmFzm5AiVz5RHsi84dYD2fURnMGtWbCWhnkCze8u8DW0g4WFAZ3AcpcORKWfh_Za8t1Zq7jDsdZvWdkd9qWY8cTrPmW_Hgd7vXWpUx7AbLrSs_blWHIP_JRA6Q8leDhyEg2i-D23wNnfAxof93C45JdnrOnhnpnPPM-eipVqMQMD5g8y5-5rRMt30MuU5VSUe49_OOxZlzbg5AzjUkAhifX4ROoL37Q-7QMKu2309sqqjKasFO3HhXozAiuAs6gYbW-tzWIwV2BddqmTf9n6I.YANJ3pURT7t4r7oydyNNgg\")",
+      "mcp__4d18c097-a755-4b69-9422-e94894cdc1e4__netlify-deploy-services-reader",
+      "WebFetch(domain:app.netlify.com)",
+      "mcp__4d18c097-a755-4b69-9422-e94894cdc1e4__get-netlify-coding-context",
+      "WebFetch(domain:api.netlify.com)",
+      "Bash(npm view *)",
+      "Bash(python3 -c \"import json,sys; v=json.load\\(sys.stdin\\); print\\('\\\\n'.join\\([x for x in v if x.startswith\\('15.'\\)][-10:]\\)\\)\")",
+      "Bash(python3 -c ' *)",
+      "Bash(rsync -a --exclude node_modules --exclude .next --exclude .git --exclude .netlify /Users/bautistatolloni/Desktop/nesvir/ /tmp/nesvir-clean-test/)",
+      "Bash(npm ci *)",
+      "Bash(npx -y netlify-cli@latest build)",
+      "Bash(env)",
+      "WebFetch(domain:answers.netlify.com)",
+      "Bash(npx -y @netlify/mcp@latest --site-id 6775d257-cfc1-431f-b5e6-d7fe03c3daf9 --proxy-path \"https://netlify-mcp.netlify.app/proxy/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..cjToVMOtzfP4S7BQ.96HfmuKgaWrKp9oRKSiBBrW0CGNm9IsWisYuXdgk6oq35FoeRgNFPaIt2xZlb6sTBIUVTr0KSsGIxpZd7oRxHn6kWRU3Y_ejGkGtscFihwr3xetQvMDqE9a7Mr2HOTohMARW64aQie0ObMYZW0FNp7_4dgttEaFxx5xjvc58sIcAZjgnY4JZce2gFy3ZeKAC30z077TyrojqcqTowLi_nuS3rK56XxWF7NKoI270aPwmvQzBGOw70OfViy8zHFdHgX9qHFGBnyGtdzU6t8VY2e0Ns7lnR-pDSEScsFvj32tKZKSJdRjjR9AIFWS2NaR_XywaAIE5B2_c6w20iAZ5R5aiIIktCpN_vFsEpdAfM--IwhzQm8KWX5AVXV7fqBjGGjEY6TnQ.gxRk1nLFk5aBNeCOmZpUGg\")",
+      "Bash(npx -y @netlify/mcp@latest --site-id 6775d257-cfc1-431f-b5e6-d7fe03c3daf9 --proxy-path \"https://netlify-mcp.netlify.app/proxy/eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..489SyvZuml_pubfr.ryXXRIX-godkbky9t8_Yx3bTZHmz-CZ85ixxkr-YnibEsEG25nS3psMEFMlbPbh3osvzzKOakOic8fj4FzemovfWx9CqIoiZKOhK9EJhOJ9Md08jFzEty9C2btrnaXOk0HA42YBQ3IXenuyXoAwAzASnxkyrCw91am7ZdVw9pyhl8dK3dlHvzhvk0QfnbeEBUHXQJDlFRzDTlkAh-n10oIKFuzffhPv0ENadG5NBGniZsuc91SsQbQr6DcxJMTbKZK8esELOwOLrhDpbPysP1CNeS7gDcEJhIdkIKmF2xj6JmNAIpuhgKHA4qGnEivY9tFTcbYfEVW37yNFFFwemBpo4mckOvv2ndkPbQoq8JqpWF8jPfvgyeeDvzFJ5GTAR4f9TckmG.5NcU67nCXOLf_QGgQRAjaA\")",
+      "Bash(gh auth *)"
     ]
   }
 }
