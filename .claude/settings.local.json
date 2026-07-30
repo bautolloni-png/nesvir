@@ -9,7 +9,14 @@
       "Bash(uname -m; ls -ld /usr/local /usr/local/bin 2>&1; id -u)",
       "Bash(npm -v)",
       "Bash(npx --yes create-next-app@latest . --typescript --tailwind --app --eslint --src-dir --import-alias \"@/*\" --use-npm --yes)",
-      "Bash(mv /Users/bautistatolloni/Desktop/nesvir/CLAUDE.md /tmp/CLAUDE.md.bak && ls -la /Users/bautistatolloni/Desktop/nesvir)"
+      "Bash(mv /Users/bautistatolloni/Desktop/nesvir/CLAUDE.md /tmp/CLAUDE.md.bak && ls -la /Users/bautistatolloni/Desktop/nesvir)",
+      "Bash(npx --yes shadcn@latest init -d)",
+      "Bash(npx --yes shadcn@latest add button input card checkbox dialog label textarea)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:3000)",
+      "Bash(npm run *)",
+      "Bash(git add *)"
     ]
   }
 }
