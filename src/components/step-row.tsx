@@ -4,7 +4,7 @@ import { useTransition } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import type { Step } from "@/lib/mock/types";
+import type { Step } from "@/lib/data/types";
 import {
   moveStepAction,
   removeStepAction,

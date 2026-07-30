@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getProcess } from "@/lib/mock/store";
+import { getProcess } from "@/lib/data/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +12,7 @@ export default async function EditarProcesoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const process = getProcess(id);
+  const process = await getProcess(id);
   if (!process) notFound();
 
   const updateWithId = updateProcessAction.bind(null, process.id);

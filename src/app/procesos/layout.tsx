@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/session";
-import { getOrganization } from "@/lib/mock/store";
+import { getOrganization } from "@/lib/data/store";
 import { Button } from "@/components/ui/button";
 import { logout } from "./actions";
 

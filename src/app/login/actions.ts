@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { loginOrCreateUser } from "@/lib/mock/store";
+import { loginOrCreateUser } from "@/lib/data/store";
 import { setSession } from "@/lib/session";
 
 export async function login(formData: FormData) {
@@ -10,7 +10,7 @@ export async function login(formData: FormData) {
 
   if (!name || !email) return;
 
-  const user = loginOrCreateUser(name, email);
+  const user = await loginOrCreateUser(name, email);
   await setSession(user.id);
   redirect("/procesos");
 }

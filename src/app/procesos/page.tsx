@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { listProcesses } from "@/lib/mock/store";
+import { hasAnyProcess as checkHasAnyProcess, listProcesses } from "@/lib/data/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,8 +15,10 @@ export default async function ProcesosPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams;
-  const processes = listProcesses(q);
-  const hasAnyProcess = listProcesses().length > 0;
+  const [processes, hasAnyProcess] = await Promise.all([
+    listProcesses(q),
+    checkHasAnyProcess(),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">

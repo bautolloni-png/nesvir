@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
-import { findUserById } from "@/lib/mock/store";
-import type { User } from "@/lib/mock/types";
+import { findUserById } from "@/lib/data/store";
+import type { User } from "@/lib/data/types";
 
 const SESSION_COOKIE = "nesvir_user_id";
 

@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createProcess } from "@/lib/mock/store";
+import { createProcess } from "@/lib/data/store";
 import { clearSession } from "@/lib/session";
 
 export async function logout() {
@@ -20,7 +20,7 @@ export async function createProcessAction(formData: FormData) {
 
   if (!name) return;
 
-  const process = createProcess({
+  const process = await createProcess({
     name,
     description,
     objective,

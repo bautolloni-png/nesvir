@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import type { AttachmentType } from "@/lib/mock/types";
+import type { AttachmentType } from "@/lib/data/types";
 import {
   addAttachment,
   addStep,
@@ -12,21 +12,21 @@ import {
   removeStep,
   toggleStep,
   updateProcess,
-} from "@/lib/mock/store";
+} from "@/lib/data/store";
 
 export async function toggleStepAction(processId: string, stepId: string) {
-  toggleStep(stepId);
+  await toggleStep(stepId);
   revalidatePath(`/procesos/${processId}`);
 }
 
 export async function addStepAction(processId: string, formData: FormData) {
   const text = String(formData.get("text") ?? "");
-  addStep(processId, text);
+  await addStep(processId, text);
   revalidatePath(`/procesos/${processId}`);
 }
 
 export async function removeStepAction(processId: string, stepId: string) {
-  removeStep(stepId);
+  await removeStep(stepId);
   revalidatePath(`/procesos/${processId}`);
 }
 
@@ -35,7 +35,7 @@ export async function moveStepAction(
   stepId: string,
   direction: "up" | "down",
 ) {
-  moveStep(stepId, direction);
+  await moveStep(stepId, direction);
   revalidatePath(`/procesos/${processId}`);
 }
 
@@ -46,7 +46,7 @@ export async function addAttachmentAction(
   const type = String(formData.get("type") ?? "link") as AttachmentType;
   const name = String(formData.get("name") ?? "");
   const url = String(formData.get("url") ?? "");
-  addAttachment(processId, { type, name, url });
+  await addAttachment(processId, { type, name, url });
   revalidatePath(`/procesos/${processId}`);
 }
 
@@ -54,7 +54,7 @@ export async function removeAttachmentAction(
   processId: string,
   attachmentId: string,
 ) {
-  removeAttachment(attachmentId);
+  await removeAttachment(attachmentId);
   revalidatePath(`/procesos/${processId}`);
 }
 
@@ -65,7 +65,7 @@ export async function updateProcessAction(
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return;
 
-  updateProcess(processId, {
+  await updateProcess(processId, {
     name,
     description: String(formData.get("description") ?? "").trim(),
     objective: String(formData.get("objective") ?? "").trim(),
@@ -78,7 +78,7 @@ export async function updateProcessAction(
 }
 
 export async function deleteProcessAction(processId: string) {
-  deleteProcess(processId);
+  await deleteProcess(processId);
   revalidatePath("/procesos");
   redirect("/procesos");
 }

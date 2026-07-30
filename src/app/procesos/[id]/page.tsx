@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProcess } from "@/lib/mock/store";
+import { getProcess } from "@/lib/data/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { StepRow } from "@/components/step-row";
@@ -24,7 +24,7 @@ export default async function ProcesoDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const process = getProcess(id);
+  const process = await getProcess(id);
   if (!process) notFound();
 
   const addStepWithId = addStepAction.bind(null, process.id);
