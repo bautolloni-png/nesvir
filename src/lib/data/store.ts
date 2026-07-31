@@ -6,6 +6,7 @@ import type {
   Process,
   ProcessWithSteps,
   Step,
+  StepEdge,
   User,
 } from "./types";
 
@@ -50,14 +51,32 @@ function mapStep(row: {
   process_id: string;
   text: string;
   is_done: boolean;
-  position: number;
+  position_x: number;
+  position_y: number;
 }): Step {
   return {
     id: row.id,
     processId: row.process_id,
     text: row.text,
     isDone: row.is_done,
-    position: row.position,
+    positionX: row.position_x,
+    positionY: row.position_y,
+  };
+}
+
+function mapEdge(row: {
+  id: string;
+  process_id: string;
+  source_step_id: string;
+  target_step_id: string;
+  label: string;
+}): StepEdge {
+  return {
+    id: row.id,
+    processId: row.process_id,
+    sourceStepId: row.source_step_id,
+    targetStepId: row.target_step_id,
+    label: row.label,
   };
 }
 
@@ -156,14 +175,11 @@ export async function getProcess(
   processId: string,
 ): Promise<ProcessWithSteps | undefined> {
   const supabase = await createClient();
-  const [{ data: process }, { data: steps }, { data: attachments }] =
+  const [{ data: process }, { data: steps }, { data: edges }, { data: attachments }] =
     await Promise.all([
       supabase.from("processes").select().eq("id", processId).maybeSingle(),
-      supabase
-        .from("steps")
-        .select()
-        .eq("process_id", processId)
-        .order("position", { ascending: true }),
+      supabase.from("steps").select().eq("process_id", processId),
+      supabase.from("step_edges").select().eq("process_id", processId),
       supabase.from("attachments").select().eq("process_id", processId),
     ]);
 
@@ -172,6 +188,7 @@ export async function getProcess(
   return {
     ...mapProcess(process),
     steps: (steps ?? []).map(mapStep),
+    edges: (edges ?? []).map(mapEdge),
     attachments: (attachments ?? []).map(mapAttachment),
   };
 }
@@ -214,7 +231,8 @@ export async function createProcess(input: {
     .map((text, index) => ({
       process_id: process.id,
       text,
-      position: index,
+      position_x: 0,
+      position_y: index * 120,
     }));
 
   if (stepRows.length > 0) {
@@ -265,19 +283,35 @@ export async function toggleStep(stepId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function addStep(processId: string, text: string): Promise<void> {
+export async function addStep(
+  processId: string,
+  text: string,
+  x: number,
+  y: number,
+): Promise<Step | undefined> {
   const trimmed = text.trim();
-  if (!trimmed) return;
+  if (!trimmed) return undefined;
 
   const supabase = await createClient();
-  const { count } = await supabase
+  const { data, error } = await supabase
     .from("steps")
-    .select("id", { count: "exact", head: true })
-    .eq("process_id", processId);
+    .insert({ process_id: processId, text: trimmed, position_x: x, position_y: y })
+    .select()
+    .single();
+  if (error) throw error;
+  return mapStep(data);
+}
 
+export async function updateStepPosition(
+  stepId: string,
+  x: number,
+  y: number,
+): Promise<void> {
+  const supabase = await createClient();
   const { error } = await supabase
     .from("steps")
-    .insert({ process_id: processId, text: trimmed, position: count ?? 0 });
+    .update({ position_x: x, position_y: y })
+    .eq("id", stepId);
   if (error) throw error;
 }
 
@@ -287,42 +321,45 @@ export async function removeStep(stepId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function moveStep(
-  stepId: string,
-  direction: "up" | "down",
+export async function addEdge(
+  processId: string,
+  sourceStepId: string,
+  targetStepId: string,
+  label: string,
+): Promise<StepEdge> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("step_edges")
+    .insert({
+      process_id: processId,
+      source_step_id: sourceStepId,
+      target_step_id: targetStepId,
+      label: label.trim(),
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return mapEdge(data);
+}
+
+export async function updateEdgeLabel(
+  edgeId: string,
+  label: string,
 ): Promise<void> {
   const supabase = await createClient();
-  const { data: step } = await supabase
-    .from("steps")
-    .select("id, process_id, position")
-    .eq("id", stepId)
-    .maybeSingle();
-  if (!step) return;
+  const { error } = await supabase
+    .from("step_edges")
+    .update({ label: label.trim() })
+    .eq("id", edgeId);
+  if (error) throw error;
+}
 
-  const { data: siblings } = await supabase
-    .from("steps")
-    .select("id, position")
-    .eq("process_id", step.process_id)
-    .order("position", { ascending: true });
-  if (!siblings) return;
-
-  const index = siblings.findIndex((s) => s.id === stepId);
-  const swapIndex = direction === "up" ? index - 1 : index + 1;
-  if (swapIndex < 0 || swapIndex >= siblings.length) return;
-
-  const other = siblings[swapIndex];
-
-  const { error } = await Promise.all([
-    supabase
-      .from("steps")
-      .update({ position: other.position })
-      .eq("id", step.id),
-    supabase
-      .from("steps")
-      .update({ position: step.position })
-      .eq("id", other.id),
-  ]).then(([a, b]) => ({ error: a.error ?? b.error }));
-
+export async function removeEdge(edgeId: string): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("step_edges")
+    .delete()
+    .eq("id", edgeId);
   if (error) throw error;
 }
 

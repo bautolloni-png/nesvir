@@ -17,7 +17,16 @@ export interface Step {
   processId: string;
   text: string;
   isDone: boolean;
-  position: number;
+  positionX: number;
+  positionY: number;
+}
+
+export interface StepEdge {
+  id: string;
+  processId: string;
+  sourceStepId: string;
+  targetStepId: string;
+  label: string;
 }
 
 export interface Attachment {
@@ -41,5 +50,6 @@ export interface Process {
 
 export interface ProcessWithSteps extends Process {
   steps: Step[];
+  edges: StepEdge[];
   attachments: Attachment[];
 }

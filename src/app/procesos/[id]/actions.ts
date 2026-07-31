@@ -5,13 +5,16 @@ import { revalidatePath } from "next/cache";
 import type { AttachmentType } from "@/lib/data/types";
 import {
   addAttachment,
+  addEdge,
   addStep,
   deleteProcess,
-  moveStep,
   removeAttachment,
+  removeEdge,
   removeStep,
   toggleStep,
+  updateEdgeLabel,
   updateProcess,
+  updateStepPosition,
 } from "@/lib/data/store";
 
 export async function toggleStepAction(processId: string, stepId: string) {
@@ -19,10 +22,15 @@ export async function toggleStepAction(processId: string, stepId: string) {
   revalidatePath(`/procesos/${processId}`);
 }
 
-export async function addStepAction(processId: string, formData: FormData) {
-  const text = String(formData.get("text") ?? "");
-  await addStep(processId, text);
+export async function addStepAction(
+  processId: string,
+  text: string,
+  x: number,
+  y: number,
+) {
+  const step = await addStep(processId, text, x, y);
   revalidatePath(`/procesos/${processId}`);
+  return step;
 }
 
 export async function removeStepAction(processId: string, stepId: string) {
@@ -30,12 +38,38 @@ export async function removeStepAction(processId: string, stepId: string) {
   revalidatePath(`/procesos/${processId}`);
 }
 
-export async function moveStepAction(
+export async function updateStepPositionAction(
   processId: string,
   stepId: string,
-  direction: "up" | "down",
+  x: number,
+  y: number,
 ) {
-  await moveStep(stepId, direction);
+  await updateStepPosition(stepId, x, y);
+  revalidatePath(`/procesos/${processId}`);
+}
+
+export async function addEdgeAction(
+  processId: string,
+  sourceStepId: string,
+  targetStepId: string,
+  label: string,
+) {
+  const edge = await addEdge(processId, sourceStepId, targetStepId, label);
+  revalidatePath(`/procesos/${processId}`);
+  return edge;
+}
+
+export async function updateEdgeLabelAction(
+  processId: string,
+  edgeId: string,
+  label: string,
+) {
+  await updateEdgeLabel(edgeId, label);
+  revalidatePath(`/procesos/${processId}`);
+}
+
+export async function removeEdgeAction(processId: string, edgeId: string) {
+  await removeEdge(edgeId);
   revalidatePath(`/procesos/${processId}`);
 }
 

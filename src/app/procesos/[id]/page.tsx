@@ -3,10 +3,9 @@ import { notFound } from "next/navigation";
 import { getProcess } from "@/lib/data/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { StepRow } from "@/components/step-row";
+import { ProcessFlow } from "@/components/process-flow";
 import {
   addAttachmentAction,
-  addStepAction,
   deleteProcessAction,
   removeAttachmentAction,
 } from "./actions";
@@ -27,12 +26,11 @@ export default async function ProcesoDetailPage({
   const process = await getProcess(id);
   if (!process) notFound();
 
-  const addStepWithId = addStepAction.bind(null, process.id);
   const addAttachmentWithId = addAttachmentAction.bind(null, process.id);
   const deleteWithId = deleteProcessAction.bind(null, process.id);
 
   return (
-    <div className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
+    <div className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">
@@ -83,25 +81,17 @@ export default async function ProcesoDetailPage({
         <h2 className="mb-2 text-sm font-medium text-muted-foreground">
           Pasos
         </h2>
-        {process.steps.length > 0 && (
-          <ul className="mb-3 space-y-2">
-            {process.steps.map((step, index) => (
-              <StepRow
-                key={step.id}
-                processId={process.id}
-                step={step}
-                isFirst={index === 0}
-                isLast={index === process.steps.length - 1}
-              />
-            ))}
-          </ul>
-        )}
-        <form action={addStepWithId} className="flex gap-2">
-          <Input name="text" placeholder="Agregar paso" />
-          <Button type="submit" variant="outline">
-            Agregar
-          </Button>
-        </form>
+        <p className="mb-2 text-xs text-muted-foreground">
+          Arrastrá las cajas para ordenarlas, y conectalas arrastrando desde
+          el borde de una a otra. Las conexiones se listan abajo del canvas
+          para ponerles una etiqueta (ej: &ldquo;Sí&rdquo; / &ldquo;No&rdquo;)
+          o borrarlas.
+        </p>
+        <ProcessFlow
+          processId={process.id}
+          steps={process.steps}
+          edges={process.edges}
+        />
       </section>
 
       <section className="mb-6">

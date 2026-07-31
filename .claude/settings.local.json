@@ -52,7 +52,9 @@
       "Bash(curl -s https://api.github.com/repos/bautolloni-png/nesvir)",
       "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('pushed_at:', d.get\\('pushed_at'\\)\\); print\\('size:', d.get\\('size'\\)\\); print\\('default_branch:', d.get\\('default_branch'\\)\\)\")",
       "Bash(curl -s https://api.github.com/repos/bautolloni-png/nesvir/commits)",
-      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(len\\(d\\) if isinstance\\(d,list\\) else d\\)\")"
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(len\\(d\\) if isinstance\\(d,list\\) else d\\)\")",
+      "Bash(git fetch *)",
+      "Bash(git branch *)"
     ]
   }
 }
