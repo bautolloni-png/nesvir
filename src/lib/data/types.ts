@@ -1,5 +1,19 @@
 export type AttachmentType = "file" | "link" | "video" | "template";
 
+export type StepKind =
+  | "action"
+  | "owner"
+  | "condition"
+  | "goto"
+  | "tag"
+  | "note"
+  | "delay"
+  | "notification"
+  | "attachment"
+  | "end";
+
+export type StepConfig = Record<string, string | number>;
+
 export interface Organization {
   id: string;
   name: string;
@@ -15,10 +29,10 @@ export interface User {
 export interface Step {
   id: string;
   processId: string;
+  kind: StepKind;
   text: string;
   isDone: boolean;
-  positionX: number;
-  positionY: number;
+  config: StepConfig;
 }
 
 export interface StepEdge {

@@ -23,7 +23,7 @@ export default async function ProcesosPage({
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold tracking-tight">Procesos</h1>
+        <h1 className="text-xl tracking-tight">Procesos</h1>
         <Button render={<Link href="/procesos/nuevo" />} nativeButton={false}>
           Nuevo proceso
         </Button>

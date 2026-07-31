@@ -6,7 +6,9 @@ import type {
   Process,
   ProcessWithSteps,
   Step,
+  StepConfig,
   StepEdge,
+  StepKind,
   User,
 } from "./types";
 
@@ -49,18 +51,18 @@ function mapProcess(row: {
 function mapStep(row: {
   id: string;
   process_id: string;
+  kind: StepKind;
   text: string;
   is_done: boolean;
-  position_x: number;
-  position_y: number;
+  config: StepConfig;
 }): Step {
   return {
     id: row.id,
     processId: row.process_id,
+    kind: row.kind,
     text: row.text,
     isDone: row.is_done,
-    positionX: row.position_x,
-    positionY: row.position_y,
+    config: row.config ?? {},
   };
 }
 
@@ -225,19 +227,31 @@ export async function createProcess(input: {
 
   if (error) throw error;
 
-  const stepRows = input.stepTexts
-    .map((t) => t.trim())
-    .filter(Boolean)
-    .map((text, index) => ({
-      process_id: process.id,
-      text,
-      position_x: 0,
-      position_y: index * 120,
-    }));
+  const stepTexts = input.stepTexts.map((t) => t.trim()).filter(Boolean);
 
-  if (stepRows.length > 0) {
-    const { error: stepsError } = await supabase.from("steps").insert(stepRows);
+  if (stepTexts.length > 0) {
+    const { data: insertedSteps, error: stepsError } = await supabase
+      .from("steps")
+      .insert(stepTexts.map((text) => ({ process_id: process.id, text })))
+      .select();
     if (stepsError) throw stepsError;
+
+    // Encadena los pasos creados desde el textarea en orden lineal, para
+    // que el flujo arranque conectado en vez de como nodos sueltos.
+    const edgeRows = insertedSteps
+      .slice(0, -1)
+      .map((step, index) => ({
+        process_id: process.id,
+        source_step_id: step.id,
+        target_step_id: insertedSteps[index + 1].id,
+        label: "",
+      }));
+    if (edgeRows.length > 0) {
+      const { error: edgesError } = await supabase
+        .from("step_edges")
+        .insert(edgeRows);
+      if (edgesError) throw edgesError;
+    }
   }
 
   return mapProcess(process);
@@ -285,9 +299,9 @@ export async function toggleStep(stepId: string): Promise<void> {
 
 export async function addStep(
   processId: string,
+  kind: StepKind,
   text: string,
-  x: number,
-  y: number,
+  config: StepConfig = {},
 ): Promise<Step | undefined> {
   const trimmed = text.trim();
   if (!trimmed) return undefined;
@@ -295,28 +309,118 @@ export async function addStep(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("steps")
-    .insert({ process_id: processId, text: trimmed, position_x: x, position_y: y })
+    .insert({ process_id: processId, kind, text: trimmed, config })
     .select()
     .single();
   if (error) throw error;
   return mapStep(data);
 }
 
-export async function updateStepPosition(
+export async function updateStep(
   stepId: string,
-  x: number,
-  y: number,
+  input: { text: string; config?: StepConfig },
 ): Promise<void> {
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("steps")
-    .update({ position_x: x, position_y: y })
-    .eq("id", stepId);
+  const update: { text: string; config?: StepConfig } = { text: input.text.trim() };
+  if (input.config) update.config = input.config;
+  const { error } = await supabase.from("steps").update(update).eq("id", stepId);
   if (error) throw error;
+}
+
+export async function duplicateStep(stepId: string): Promise<Step | undefined> {
+  const supabase = await createClient();
+  const { data: original } = await supabase
+    .from("steps")
+    .select()
+    .eq("id", stepId)
+    .maybeSingle();
+  if (!original) return undefined;
+
+  const { data, error } = await supabase
+    .from("steps")
+    .insert({
+      process_id: original.process_id,
+      kind: original.kind,
+      text: original.text,
+      config: original.config,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return mapStep(data);
+}
+
+export async function insertStepOnEdge(
+  edgeId: string,
+  kind: StepKind,
+  text: string,
+  config: StepConfig = {},
+): Promise<Step | undefined> {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+
+  const supabase = await createClient();
+  const { data: edge } = await supabase
+    .from("step_edges")
+    .select()
+    .eq("id", edgeId)
+    .maybeSingle();
+  if (!edge) return undefined;
+
+  const { data: step, error: stepError } = await supabase
+    .from("steps")
+    .insert({ process_id: edge.process_id, kind, text: trimmed, config })
+    .select()
+    .single();
+  if (stepError) throw stepError;
+
+  const { error: deleteError } = await supabase
+    .from("step_edges")
+    .delete()
+    .eq("id", edgeId);
+  if (deleteError) throw deleteError;
+
+  const { error: insertError } = await supabase.from("step_edges").insert([
+    {
+      process_id: edge.process_id,
+      source_step_id: edge.source_step_id,
+      target_step_id: step.id,
+      label: edge.label,
+    },
+    {
+      process_id: edge.process_id,
+      source_step_id: step.id,
+      target_step_id: edge.target_step_id,
+      label: "",
+    },
+  ]);
+  if (insertError) throw insertError;
+
+  return mapStep(step);
 }
 
 export async function removeStep(stepId: string): Promise<void> {
   const supabase = await createClient();
+
+  const [{ data: incoming }, { data: outgoing }] = await Promise.all([
+    supabase.from("step_edges").select().eq("target_step_id", stepId),
+    supabase.from("step_edges").select().eq("source_step_id", stepId),
+  ]);
+
+  // Si el paso es lineal (una entrada, una salida), reconecta el
+  // predecesor con el sucesor para no cortar la cadena. Si tiene varias
+  // salidas (condición) o ninguna (nodo final), no hay una reconexión
+  // obvia — se borra sin más.
+  if (incoming?.length === 1 && outgoing?.length === 1) {
+    const { error } = await supabase.from("step_edges").insert({
+      process_id: incoming[0].process_id,
+      source_step_id: incoming[0].source_step_id,
+      target_step_id: outgoing[0].target_step_id,
+      label: incoming[0].label,
+    });
+    if (error) throw error;
+  }
+
   const { error } = await supabase.from("steps").delete().eq("id", stepId);
   if (error) throw error;
 }

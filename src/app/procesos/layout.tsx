@@ -16,10 +16,11 @@ export default async function ProcesosLayout({
   const org = getOrganization();
 
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50 dark:bg-black">
-      <header className="flex items-center justify-between border-b bg-white px-6 py-3 dark:bg-black">
-        <Link href="/procesos" className="font-semibold tracking-tight">
-          Nesvir · <span className="text-muted-foreground">{org.name}</span>
+    <div className="flex flex-1 flex-col bg-background">
+      <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
+        <Link href="/procesos" className="font-bold tracking-tight">
+          <span className="text-gradient">Nesvir</span>{" "}
+          <span className="text-muted-foreground">· {org.name}</span>
         </Link>
         <div className="flex items-center gap-3 text-sm">
           <span className="text-muted-foreground">{user.name}</span>

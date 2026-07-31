@@ -19,9 +19,7 @@ export default async function EditarProcesoPage({
 
   return (
     <div className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <h1 className="mb-6 text-xl font-semibold tracking-tight">
-        Editar proceso
-      </h1>
+      <h1 className="mb-6 text-xl tracking-tight">Editar proceso</h1>
 
       <form action={updateWithId} className="space-y-5">
         <div className="space-y-2">

@@ -37,10 +37,15 @@ create table processes (
 create table steps (
   id uuid primary key default gen_random_uuid(),
   process_id uuid not null references processes (id) on delete cascade,
+  kind text not null default 'action' check (
+    kind in (
+      'action', 'owner', 'condition', 'goto', 'tag',
+      'note', 'delay', 'notification', 'attachment', 'end'
+    )
+  ),
   text text not null,
   is_done boolean not null default false,
-  position_x double precision not null default 0,
-  position_y double precision not null default 0
+  config jsonb not null default '{}'::jsonb
 );
 
 create table step_edges (

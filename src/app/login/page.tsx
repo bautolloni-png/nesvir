@@ -10,10 +10,12 @@ export default async function LoginPage() {
   if (user) redirect("/procesos");
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-zinc-50 px-4 dark:bg-black">
+    <div className="flex flex-1 items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="space-y-1 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight">Nesvir</h1>
+          <h1 className="text-gradient text-2xl font-bold tracking-tight">
+            Nesvir
+          </h1>
           <p className="text-sm text-muted-foreground">
             Cómo hacemos las cosas, en un solo lugar.
           </p>

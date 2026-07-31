@@ -33,9 +33,7 @@ export default async function ProcesoDetailPage({
     <div className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">
-            {process.name}
-          </h1>
+          <h1 className="text-xl tracking-tight">{process.name}</h1>
           {process.owner && (
             <p className="text-sm text-muted-foreground">
               Responsable: {process.owner}
@@ -82,10 +80,10 @@ export default async function ProcesoDetailPage({
           Pasos
         </h2>
         <p className="mb-2 text-xs text-muted-foreground">
-          Arrastrá las cajas para ordenarlas, y conectalas arrastrando desde
-          el borde de una a otra. Las conexiones se listan abajo del canvas
-          para ponerles una etiqueta (ej: &ldquo;Sí&rdquo; / &ldquo;No&rdquo;)
-          o borrarlas.
+          Usá el &ldquo;+&rdquo; sobre cada conexión para insertar un paso ahí
+          mismo. Un paso de tipo Condición abre dos ramas
+          (&ldquo;Sí&rdquo;/&ldquo;No&rdquo;) que podés seguir construyendo o
+          reconectar arrastrando entre cajas existentes.
         </p>
         <ProcessFlow
           processId={process.id}
@@ -103,7 +101,7 @@ export default async function ProcesoDetailPage({
             {process.attachments.map((attachment) => (
               <li
                 key={attachment.id}
-                className="flex items-center gap-3 rounded-md border bg-white px-3 py-2 dark:bg-black"
+                className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2"
               >
                 <span className="text-xs text-muted-foreground">
                   {ATTACHMENT_LABELS[attachment.type]}
@@ -135,7 +133,7 @@ export default async function ProcesoDetailPage({
           <select
             name="type"
             defaultValue="link"
-            className="rounded-md border bg-transparent px-2 text-sm"
+            className="rounded-md border border-border bg-input px-2 text-sm text-foreground"
           >
             <option value="link">Enlace</option>
             <option value="file">Archivo</option>
