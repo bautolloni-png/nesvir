@@ -11,6 +11,7 @@ import {
   duplicateStep,
   getProcess,
   insertStepOnEdge,
+  moveStep,
   removeAttachment,
   removeEdge,
   removeStep,
@@ -71,6 +72,15 @@ export async function insertStepOnEdgeAction(
 
 export async function removeStepAction(processId: string, stepId: string) {
   await removeStep(stepId);
+  revalidatePath(`/procesos/${processId}`);
+}
+
+export async function moveStepAction(
+  processId: string,
+  stepId: string,
+  targetEdgeId: string,
+) {
+  await moveStep(stepId, targetEdgeId);
   revalidatePath(`/procesos/${processId}`);
 }
 

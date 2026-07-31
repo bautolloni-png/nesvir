@@ -425,6 +425,62 @@ export async function removeStep(stepId: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function moveStep(stepId: string, targetEdgeId: string): Promise<void> {
+  const supabase = await createClient();
+
+  const [{ data: incoming }, { data: outgoing }, { data: targetEdge }] =
+    await Promise.all([
+      supabase.from("step_edges").select().eq("target_step_id", stepId),
+      supabase.from("step_edges").select().eq("source_step_id", stepId),
+      supabase.from("step_edges").select().eq("id", targetEdgeId).maybeSingle(),
+    ]);
+  if (!targetEdge) return;
+  if (targetEdge.source_step_id === stepId || targetEdge.target_step_id === stepId) {
+    return;
+  }
+
+  // Reconecta el predecesor/sucesor actual del paso antes de sacarlo de ahí,
+  // igual que removeStep, para no cortar la cadena de la que se lo mueve.
+  if (incoming?.length === 1 && outgoing?.length === 1) {
+    const { error } = await supabase.from("step_edges").insert({
+      process_id: incoming[0].process_id,
+      source_step_id: incoming[0].source_step_id,
+      target_step_id: outgoing[0].target_step_id,
+      label: incoming[0].label,
+    });
+    if (error) throw error;
+  }
+
+  const oldEdgeIds = [...(incoming ?? []), ...(outgoing ?? [])].map((e) => e.id);
+  if (oldEdgeIds.length > 0) {
+    const { error } = await supabase.from("step_edges").delete().in("id", oldEdgeIds);
+    if (error) throw error;
+  }
+
+  // Empalma el paso en la posición del edge destino (mismo patrón que insertStepOnEdge).
+  const { error: deleteError } = await supabase
+    .from("step_edges")
+    .delete()
+    .eq("id", targetEdgeId);
+  if (deleteError) throw deleteError;
+
+  const { error: insertError } = await supabase.from("step_edges").insert([
+    {
+      process_id: targetEdge.process_id,
+      source_step_id: targetEdge.source_step_id,
+      target_step_id: stepId,
+      label: targetEdge.label,
+    },
+    {
+      process_id: targetEdge.process_id,
+      source_step_id: stepId,
+      target_step_id: targetEdge.target_step_id,
+      label: "",
+    },
+  ]);
+  if (insertError) throw insertError;
+}
+
 export async function addEdge(
   processId: string,
   sourceStepId: string,
